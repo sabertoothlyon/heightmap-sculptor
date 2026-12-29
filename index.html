@@ -7,47 +7,64 @@
 <meta name="description" content="Paint a heightmap, preview the terrain in 3D, set the water level, and export a 16-bit PNG heightmap or an OBJ mesh.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#0b1620;color:#e8f1f2;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{height:100%;overflow:hidden;background:#050911;color:#e6f6ff;font:14px/1.35 "Rajdhani",system-ui,sans-serif}
   body{display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-  header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0e1f2c;border-bottom:1px solid #1e3a4a;flex:0 0 auto}
+  header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#081222;border-bottom:1px solid rgba(0,240,255,.28);flex:0 0 auto}
   header h1{font-size:15px;letter-spacing:.04em;white-space:nowrap}
-  header h1 span{color:#7fd4c1}
-  #stats{margin-left:auto;font-size:11px;color:#9db8c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header h1 span{color:#00f0ff}
+  #stats{margin-left:auto;font-size:11px;color:#8fb8cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   main{flex:1 1 auto;display:flex;min-height:0}
-  #view3d{flex:1 1 auto;position:relative;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(#9fd3e8,#dceef2)}
+  #view3d{flex:1 1 auto;position:relative;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(#0a2a4a,#050911)}
   #view3d canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
   #view3d canvas:active{cursor:grabbing}
-  .tag{position:absolute;left:8px;top:8px;background:rgba(8,24,34,.72);color:#cfe8ee;font-size:11px;padding:3px 8px;border-radius:20px;pointer-events:none}
-  #glmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#10222f;color:#ffd9a0;font-size:14px}
-  #mapwrap{flex:0 0 300px;min-height:0;display:flex;flex-direction:column;background:#0e1f2c;border-left:1px solid #1e3a4a;padding:8px;gap:6px;min-height:0}
-  #mapwrap .tag2{font-size:11px;color:#9db8c4;display:flex;justify-content:space-between}
+  .tag{position:absolute;left:8px;top:8px;background:rgba(8,24,34,.72);color:#cfefff;font-size:11px;padding:3px 8px;border-radius:20px;pointer-events:none}
+  #glmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0a1424;color:#ffd9a0;font-size:14px}
+  #mapwrap{flex:0 0 300px;min-height:0;display:flex;flex-direction:column;background:#081222;border-left:1px solid rgba(0,240,255,.28);padding:8px;gap:6px;min-height:0}
+  #mapwrap .tag2{font-size:11px;color:#8fb8cc;display:flex;justify-content:space-between}
   #mapbox{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
-  #map{width:min(100%,calc(100vh - 260px));aspect-ratio:1;max-height:100%;border:1px solid #2a4d61;border-radius:6px;touch-action:none;cursor:crosshair;image-rendering:pixelated;background:#000}
+  #map{width:min(100%,calc(100vh - 260px));aspect-ratio:1;max-height:100%;border:1px solid rgba(0,240,255,.35);border-radius:6px;touch-action:none;cursor:crosshair;image-rendering:pixelated;background:#000}
   #cursor{position:absolute;border:1.5px solid #fff;border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
-  footer{flex:0 0 auto;background:#0e1f2c;border-top:1px solid #1e3a4a;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+  footer{flex:0 0 auto;background:#081222;border-top:1px solid rgba(0,240,255,.28);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
   .row{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
   .row::-webkit-scrollbar{display:none}
-  button,select,label.btn{background:#17344a;color:#e8f1f2;border:1px solid #2a4d61;border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;cursor:pointer}
-  button.on{background:#1d7a68;border-color:#7fd4c1;color:#fff}
+  button,select,label.btn{background:#0d1a30;color:#e6f6ff;border:1px solid rgba(0,240,255,.35);border-radius:8px;padding:7px 10px;font-size:13px;white-space:nowrap;cursor:pointer}
+  button.on{background:#1d7a68;border-color:#00f0ff;color:#fff}
   button:active{transform:translateY(1px)}
-  button.primary{background:#1d7a68;border-color:#7fd4c1}
+  button.primary{background:#1d7a68;border-color:#00f0ff}
   .ctl{display:flex;align-items:center;gap:5px;background:#122a3c;border:1px solid #23455c;border-radius:8px;padding:4px 8px;white-space:nowrap;font-size:11px;color:#b9d2dc}
   .ctl input[type=range]{width:92px;accent-color:#2fbf9f}
   .ctl b{color:#fff;font-size:12px;min-width:26px;text-align:right}
-  #toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(8,24,34,.92);border:1px solid #2a4d61;color:#dff3f0;padding:7px 14px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:92vw;text-align:center}
+  #toast{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);background:rgba(8,24,34,.92);border:1px solid rgba(0,240,255,.35);color:#dff3f0;padding:7px 14px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:92vw;text-align:center}
   @media (orientation:portrait){
     main{flex-direction:column}
     #view3d{flex:1 1 54%}
-    #mapwrap{flex:1 1 46%;min-height:0;border-left:none;border-top:1px solid #1e3a4a;padding:6px 8px}
+    #mapwrap{flex:1 1 46%;min-height:0;border-left:none;border-top:1px solid rgba(0,240,255,.28);padding:6px 8px}
     #map{width:min(100%,34vh)}
     header h1{font-size:14px}
     .ctl input[type=range]{width:72px}
   }
+
+/* ===== SiOV theme (native) ===== */
+:root{--siov-bg:#050911;--siov-panel:#0a1424;--siov-panel2:#0d1a30;--siov-cyan:#00f0ff;--siov-orange:#ffaa00;--siov-ink:#e6f6ff;--siov-mut:#8fb8cc;--siov-line:rgba(0,240,255,.28)}
+body{background-color:#050911;background-image:linear-gradient(rgba(0,240,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.045) 1px,transparent 1px),radial-gradient(1000px 520px at 85% -10%,rgba(0,240,255,.10),transparent 60%),linear-gradient(180deg,#081a33,#050911 340px);background-size:28px 28px,28px 28px,auto,auto;color:#e6f6ff;font-family:"Rajdhani",system-ui,sans-serif}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;background:repeating-linear-gradient(0deg,rgba(0,240,255,.025) 0 1px,transparent 1px 3px)}
+h1,h2,h3,header h1,.stage-head h1{font-family:"Orbitron","Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+h1 span,h2{color:#00f0ff}
+header,.topbar{border-bottom:1px solid rgba(0,240,255,.28)}
+button,.btn,select,label.btn{font-family:"Rajdhani",sans-serif;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:#0d1a30;color:#e6f6ff;border:1px solid rgba(0,240,255,.4);border-radius:2px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+button:hover,.btn:hover{border-color:#00f0ff;box-shadow:0 0 12px rgba(0,240,255,.25)}
+button.on,button.primary,.btn.primary,.tab[aria-selected="true"]{background:#ffaa00;color:#1a1000;border-color:#ffaa00;font-weight:700}
+.btn.aqua{background:#00f0ff;color:#00222a;border-color:#00f0ff}
+.card,.stage,.panel,.swatch,.harm .card,.tabs{border:1px solid rgba(0,240,255,.28);border-radius:2px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.chip,.tag,#status,#stats,.meta .sub{font-family:"Share Tech Mono",monospace}
+input[type=range]{accent-color:#00f0ff}
+:focus-visible{outline:2px solid #00f0ff;outline-offset:2px}
+::selection{background:rgba(0,240,255,.35)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-</head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"></head>
 <body>
 <header>
   <h1>⛰ Heightmap <span>Sculptor</span></h1>
