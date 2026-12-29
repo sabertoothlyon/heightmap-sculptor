@@ -163,6 +163,8 @@ function preset(name, keepSeed, silent){
   for(let i=0;i<heights.length;i++){ if(heights[i]<mn)mn=heights[i]; if(heights[i]>mx)mx=heights[i]; }
   if(mx>mn) for(let i=0;i<heights.length;i++) heights[i]=clamp01((heights[i]-mn)/(mx-mn)*0.95);
   currentPreset = name;
+  waterLevel = {island:0.30, valley:0.12, mountains:0.18}[name] ?? waterLevel;
+  $("water").value = Math.round(waterLevel*100); $("waterv").textContent = Math.round(waterLevel*100);
   pushUndoReset(); refreshAll();
   if(!silent) toast(name[0].toUpperCase()+name.slice(1)+" generated · seed "+seed);
 }
